@@ -16,7 +16,7 @@ problem publicly.
 
 ## Supported versions
 
-The [current test build](https://github.com/bujji-boss/ARROW/releases/tag/v1.2-orange) is the current publicly available APK. Please update before reporting.
+The [current test build](https://github.com/bujji-boss/ARROW/releases/tag/v1.3-luxe) is the current publicly available APK. Please update before reporting.
 
 ## What ARROW sends, and where
 
