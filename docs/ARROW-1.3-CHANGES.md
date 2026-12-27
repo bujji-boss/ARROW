@@ -1,0 +1,3 @@
+# ARROW 1.3 Luxe
+
+The approved metallic orange artwork is stored as the bitmap header and padded launcher foreground. The vector themed icon and monochrome Android notification icon carry the same A-arrow motif. `com.arrow.personal.orange` stays unchanged; version code increases to 244. The test APK was rebuilt from the previous verified ARROW package with resource and manifest changes only. DEX, native libraries and functional assets are byte-for-byte unchanged. APK resource ID, PNG pixel, signature and ZIP checks were performed. Actual Redmi 8 runtime is not verified; previous functionality is unchanged by design, not a new phone test pass. Credits and license remain in [CREDITS.md](../CREDITS.md) and [LICENSE](../LICENSE).

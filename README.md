@@ -1,3 +1,5 @@
+<p align="center"><img src="app/src/main/res/drawable-nodpi/arrow_logo.png" width="136" alt="ARROW Luxe logo" /></p>
+
 # ARROW
 
 **Adaptive Reasoning & Real-Time Operations Workspace**
@@ -34,7 +36,7 @@ Actual feature availability depends on Android, the phone and individual apps. P
 
 ## Developer information
 
-Package: `com.arrow.personal.orange` · version code 243. Build using JDK 17, Android SDK platform 35 and build-tools 35.0.0: `./gradlew :app:assembleRelease`. An unsigned release is produced unless a signing configuration is provided. Never share your provider keys or signing credentials.
+Package: `com.arrow.personal.orange` · source version code 244. Build using JDK 17, Android SDK platform 35 and build-tools 35.0.0: `./gradlew :app:assembleRelease`. An unsigned release is produced unless a signing configuration is provided. Never share your provider keys or signing credentials.
 
 The signed 1.2 test APK was assembled from a verified earlier ARROW package. Full Gradle and real-device verification are pending. See [release changes](docs/ARROW-1.2-CHANGES.md) and [open-source credits](CREDITS.md).
 

@@ -21,8 +21,8 @@ android {
         applicationId = "com.arrow.personal.orange"
         minSdk = 29
         targetSdk = 35
-        versionCode = 243
-        versionName = "1.2-arrow-android10-orange-test"
+        versionCode = 244
+        versionName = "1.3-arrow-android10-luxe-test"
         manifestPlaceholders["appLabel"] = "@string/app_name"
         // Tools for testing (screen dump, speech test) show only in test and debug builds.
         buildConfigField("boolean", "DEV_TOOLS", (testBuild != null).toString())
