@@ -14,6 +14,7 @@ import android.media.AudioManager
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import com.spacejump.app.model.BrainSwitch
+import com.spacejump.app.model.Provider
 import com.spacejump.app.R
 import com.spacejump.app.agent.Pilot
 import com.spacejump.app.agent.AgentStatus
