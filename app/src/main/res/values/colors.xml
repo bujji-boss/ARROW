@@ -1,0 +1,18 @@
+<resources>
+    <color name="bg">#100D0B</color>
+    <color name="surface">#201711</color>
+    <color name="surface_line">#453025</color>
+    <color name="text_primary">#FFF3E8</color>
+    <color name="text_secondary">#BDAA9B</color>
+    <color name="text_muted">#A08B7B</color>
+    <color name="text_faint">#867163</color>
+    <color name="lime">#FF963D</color>
+    <color name="lime_dim">#4B2916</color>
+    <color name="stop_bg">#2A1620</color>
+    <color name="stop_text">#FF8A8A</color>
+    <color name="amber">#FFD54F</color>
+    <color name="amber_bg">#1E1A10</color>
+    <color name="amber_line">#4A3D12</color>
+    <color name="error">#FF8A8A</color>
+    <color name="ic_launcher_background">#100D0B</color>
+</resources>

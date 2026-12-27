@@ -1,0 +1,106 @@
+name: Build APK
+
+on:
+  push:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/pull_request_template.md"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish this build on the Releases page"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode signing key
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$SIGNING_KEYSTORE_BASE64" ]; then
+            echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Signing with the release key."
+          else
+            echo "::warning::No signing secrets set, so this build is only checked, not published."
+          fi
+
+      - name: Test and build
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleRelease --stacktrace
+
+      # Pictures of the AI brain screens from the screenshot test, to compare with the mockups.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Screens-${{ github.run_number }}
+          path: app/build/screens/
+          if-no-files-found: ignore
+
+      # Feature branches only: the same pictures as text in the log, for reviewers who can read logs
+      # but not download artifacts.
+      - name: Print screens
+        if: always() && startsWith(github.ref, 'refs/heads/feat/')
+        run: |
+          for f in app/build/screens/*.png; do
+            [ -f "$f" ] || continue
+            echo "SCREEN-BEGIN $(basename "$f")"
+            base64 -w 0 "$f"
+            echo
+            echo "SCREEN-END"
+          done
+
+      # Feature branches only: the files that hear the name, as they are now at the address the app uses.
+      - name: Check the name listener's download
+        if: always() && startsWith(github.ref, 'refs/heads/feat/')
+        run: |
+          base=$(grep -o 'https://github.com/dscripka[^"]*' app/src/main/java/com/spacejump/app/stt/core/ModelCatalog.kt)
+          for f in melspectrogram.onnx embedding_model.onnx; do
+            want=$(grep "\"$f\" to \"" app/src/main/java/com/spacejump/app/stt/core/ModelCatalog.kt | grep -o '[0-9a-f]\{64\}')
+            have=$(curl -sSL --retry 3 "$base$f" | sha256sum | cut -d' ' -f1)
+            [ "$want" = "$have" ] && echo "DOWNLOAD-OK $f" || echo "DOWNLOAD-WRONG $f wanted $want got $have"
+          done
+
+      - name: Name the APK
+        if: env.SIGNING_KEYSTORE_PATH != ''
+        run: cp app/build/outputs/apk/release/app-release.apk "SpaceJump-${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        if: env.SIGNING_KEYSTORE_PATH != ''
+        with:
+          name: SpaceJump-${{ github.run_number }}
+          path: SpaceJump-${{ github.run_number }}.apk
+
+      # Every push is tested and built. A release is published only when someone runs this
+      # workflow by hand on main with "publish" ticked.
+      - name: Publish release
+        if: env.SIGNING_KEYSTORE_PATH != '' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: SpaceJump build ${{ github.run_number }}
+          body: "Open this page on your phone, tap the APK below to download it, then install it."
+          files: SpaceJump-${{ github.run_number }}.apk
+          make_latest: true
