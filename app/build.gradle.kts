@@ -12,6 +12,13 @@ val testBuild: Pair<String, String>? = listOf(
     "assistantTest" to ("assisttest" to "ARROW Assistant Test"),
 ).firstOrNull { project.findProperty(it.first) == "true" }?.second
 
+val publicEdition = project.findProperty("publicEdition") == "true"
+val publicUrl = (project.findProperty("arrowPublicUrl") as? String ?: "").trimEnd('/')
+if (publicEdition) {
+    require(testBuild == null) { "Public beta and test flavors cannot be combined" }
+    require(Regex("https://[A-Za-z0-9.-]+(?::[0-9]+)?").matches(publicUrl)) { "Configure a verified HTTPS ARROW public server first" }
+}
+
 android {
     namespace = "com.spacejump.app"
     compileSdk = 35
@@ -24,6 +31,14 @@ android {
         versionCode = 244
         versionName = "1.3-arrow-android10-luxe-test"
         manifestPlaceholders["appLabel"] = "@string/app_name"
+        buildConfigField("boolean", "PUBLIC_EDITION", publicEdition.toString())
+        buildConfigField("String", "ARROW_PUBLIC_URL", "\"${if (publicEdition) publicUrl else ""}\"")
+        if (publicEdition) {
+            applicationIdSuffix = ".public"
+            versionNameSuffix = "-public-beta"
+            manifestPlaceholders["appLabel"] = "ARROW Public"
+        }
+
         // Tools for testing (screen dump, speech test) show only in test and debug builds.
         buildConfigField("boolean", "DEV_TOOLS", (testBuild != null).toString())
         // The speech engine is native code; phones from the last several years are 64-bit ARM.

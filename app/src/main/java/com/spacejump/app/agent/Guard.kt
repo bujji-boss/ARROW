@@ -131,7 +131,7 @@ object Guard {
         val touches = move is Move.Tap || move is Move.TapAt || move is Move.Type
         if (!touches) return null
         val target = screen.targetOf(move)
-        if (screen.pkg == selfPkg || target?.pkg == selfPkg || screen.pkg in setOf("com.spacejump.app", "com.arrow.personal", "com.arrow.personal.orange") || target?.pkg in setOf("com.spacejump.app", "com.arrow.personal", "com.arrow.personal.orange")) return "ARROW doesn't change its own settings"
+        if (screen.pkg == selfPkg || target?.pkg == selfPkg || screen.pkg in setOf("com.spacejump.app", "com.arrow.personal", "com.arrow.personal.orange", "com.arrow.personal.orange.public") || target?.pkg in setOf("com.spacejump.app", "com.arrow.personal", "com.arrow.personal.orange", "com.arrow.personal.orange.public")) return "ARROW doesn't change its own settings"
         if (screen.pkg.contains("settings") || target?.pkg?.contains("settings") == true) {
             if (target != null && listOfNotNull(target, screen.around(target)).any { it.name.lowercase().filter { c -> c.isLetter() }.let { label -> "spacejump" in label || "arrow" in label } }) {
                 return "ARROW doesn't change its own Accessibility access"

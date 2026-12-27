@@ -25,6 +25,8 @@ object Setup {
     fun missing(context: Context, secrets: SecretStore): List<String> = buildList {
         if (!accessibilityOn()) add("turn on Accessibility")
         if (!micAllowed(context)) add("allow the microphone")
-        if (!anyKey(context, secrets)) add("add an AI key (free Google, or OpenRouter or DeepSeek)")
+        if (com.spacejump.app.publicaccount.PublicAccount.enabled) {
+            if (!com.spacejump.app.publicaccount.PublicAccount(context).signedIn()) add("sign in with email")
+        } else if (!anyKey(context, secrets)) add("add an AI key (free Google, or OpenRouter or DeepSeek)")
     }
 }

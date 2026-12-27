@@ -714,8 +714,12 @@ class SpaceJumpService : AccessibilityService() {
         val hands = AccessibilityPhone(this, payments, ::stopSession) { pkg -> turnOffAccess(trigger = pkg) }
         val secrets = SecretStore(this)
         val settings = AppSettings(this)
+        val publicAccount = com.spacejump.app.publicaccount.PublicAccount(this)
+        val publicMode = com.spacejump.app.publicaccount.PublicAccount.enabled
+        val publicEndpoint = com.spacejump.app.publicaccount.PublicAccount.endpoint
+        if (publicMode && (!publicAccount.signedIn() || publicEndpoint == null)) return "Sign in to ARROW Public with your email first"
         // A Google AI Studio key pasted where the OpenRouter key goes: use it as the free brain's key.
-        if (ApiKeys.kind(secrets.openRouterKey) == ApiKeys.Kind.GOOGLE) {
+        if (!publicMode && ApiKeys.kind(secrets.openRouterKey) == ApiKeys.Kind.GOOGLE) {
             if (secrets.geminiKey.isBlank()) secrets.geminiKey = secrets.openRouterKey
             secrets.openRouterKey = ""
             settings.freeBrain = true
@@ -725,22 +729,22 @@ class SpaceJumpService : AccessibilityService() {
             openRouter = secrets.openRouterKey, deepSeek = secrets.deepseekKey, google = secrets.geminiKey,
         )
         val mode = settings.brainMode(secrets)
-        val brains = com.spacejump.app.model.Brains.choose(
+        val brains = if (publicMode) com.spacejump.app.model.Brains.Pick(com.spacejump.app.model.Brains.Brain("ARROW Free", Provider.GEMINI), null, false) else (com.spacejump.app.model.Brains.choose(
             mode, settings.paidSource, keys, settings.primaryModel, settings.fallbackModel, settings.freeBrainModel,
-        ) ?: return "Add an AI key in Settings first: a free Google key, or a paid OpenRouter or DeepSeek key"
+        ) ?: return "Add an AI key in Settings first: a free Google key, or a paid OpenRouter or DeepSeek key")
         fun keyFor(p: com.spacejump.app.model.Provider) = when (p) {
             com.spacejump.app.model.Provider.GEMINI -> keys.google
             com.spacejump.app.model.Provider.DEEPSEEK -> keys.deepSeek
             com.spacejump.app.model.Provider.OPENROUTER -> keys.openRouter
         }
         fun brain(b: com.spacejump.app.model.Brains.Brain) = OpenRouterPlanner(b.model, keyFor(b.provider), b.provider)
-        val main = brain(brains.main)
+        val main = if (publicMode) OpenRouterPlanner("ARROW Free", "", Provider.GEMINI, urlOverride = publicEndpoint + "/v1/plan", publicToken = { publicAccount.token() }) else brain(brains.main)
         val backup = brains.backup?.let(::brain)
-        val wantedFree = mode == com.spacejump.app.model.Brains.Mode.FREE
+        val wantedFree = !publicMode && mode == com.spacejump.app.model.Brains.Mode.FREE
         if (wantedFree && brains.main.provider != com.spacejump.app.model.Provider.GEMINI) {
             SessionBus.add("The free brain needs a Google key, so your paid key thinks this time")
         }
-        SessionBus.add("Brain: ${brains.main.model} (${brains.main.provider.label})" +
+        SessionBus.add((if (publicMode) "Brain: ARROW Free · account server" else "Brain: ${brains.main.model} (${brains.main.provider.label})") +
             (brains.backup?.let { ", backup ${it.model} (${it.provider.label})" } ?: ", no backup"))
 
         startForegroundNotice()
@@ -911,12 +915,12 @@ class SpaceJumpService : AccessibilityService() {
         )
         // With a Google AI Studio key, Gemini hears each command too: the on-device model alone gets
         // accents and words like "biryani" wrong. The recording goes to Google with the key.
-        val googleKey = SecretStore(this).geminiKey
+        val googleKey = if (com.spacejump.app.publicaccount.PublicAccount.enabled) "" else SecretStore(this).geminiKey
         val ear = googleKey.takeIf { it.isNotBlank() }?.let { com.spacejump.app.stt.core.GeminiEar(it, hide = { words -> profiles.veil.hideOwn(words) }, called = ::agentName) }
         if (useModels) {
             SessionBus.add(
                 if (ear != null) "Gemini hears each command too (your Google key; commands are sent to Google)"
-                else "Only the on-device model hears you. Add a free Google AI Studio key in Settings so Gemini hears you better"
+                else if (com.spacejump.app.publicaccount.PublicAccount.enabled) "ARROW Public uses on-device speech recognition" else "Only the on-device model hears you. Add a free Google AI Studio key in Settings so Gemini hears you better"
             )
         }
         val listener: Listening = if (useModels && modelLanguage != null) ModelListener(

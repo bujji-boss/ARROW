@@ -81,9 +81,10 @@ class OpenRouterPlanner(
     private val provider: Provider = Provider.OPENROUTER,
     /** Only for tests: send requests here instead of the provider's address. */
     private val urlOverride: String? = null,
+    private val publicToken: (suspend () -> String?)? = null,
 ) : Planner {
     private val apiKey = ApiKeys.clean(apiKey)
-    override val name: String = modelId.substringAfter('/')
+    override val name: String = if (publicToken != null) "ARROW Free" else modelId.substringAfter('/')
 
     private var sendsImages = true
 
@@ -102,6 +103,8 @@ class OpenRouterPlanner(
 
     private val http = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
+        .followRedirects(publicToken == null)
+        .followSslRedirects(publicToken == null)
         .readTimeout(20, TimeUnit.SECONDS)
         .build()
 
@@ -148,9 +151,12 @@ class OpenRouterPlanner(
         }
 
         val builder = Request.Builder()
-            .url(urlOverride ?: provider.url)
+            .url(if (publicToken != null) requireNotNull(urlOverride) { "Public server URL required" } else urlOverride ?: provider.url)
             .header("Accept", "text/event-stream")
-        if (googleHeader) builder.header("x-goog-api-key", apiKey) else builder.header("Authorization", "Bearer $apiKey")
+        if (publicToken != null) {
+            val token = publicToken.invoke() ?: throw PlannerException("Sign in to your ARROW account again")
+            builder.header("Authorization", "Bearer $token")
+        } else if (googleHeader) builder.header("x-goog-api-key", apiKey) else builder.header("Authorization", "Bearer $apiKey")
         if (provider == Provider.OPENROUTER) {
             builder.header("HTTP-Referer", "https://github.com/ManiraM-1/spacejump").header("X-Title", "ARROW")
         }
@@ -173,6 +179,9 @@ class OpenRouterPlanner(
                             sendsImages = false
                             throw Retryable("$name: request too large, retrying without the screenshot")
                         }
+                        if (publicToken != null && code == 429) throw PlannerException("ARROW Free limit reached. Try again later; no paid fallback.")
+                        if (publicToken != null && code in listOf(401, 403)) throw PlannerException("Sign in to ARROW and verify your email first")
+                        if (publicToken != null && code >= 500) throw PlannerException("ARROW Public AI is unavailable. Try again later.")
                         if (code == 429 && provider == Provider.GEMINI) {
                             // A free tier's per-minute or daily limit: waiting a second won't help.
                             val wait = response.header("Retry-After")?.toLongOrNull()
@@ -233,6 +242,7 @@ class OpenRouterPlanner(
     }
 
     override suspend fun warm() {
+        if (publicToken != null) return
         try {
             withContext(Dispatchers.IO) {
                 http.newCall(Request.Builder().url(provider.warmUrl).head().build()).execute().close()
