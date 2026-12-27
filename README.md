@@ -6,7 +6,7 @@ A voice-driven Android assistant with a clean orange interface, designed for sup
 
 ## Download ARROW
 
-[**Download APK · ARROW 1.2 Orange**](https://github.com/bujji-boss/ARROW/releases/tag/v1.2-orange)
+[**⬇ Download APK · ARROW 1.2 Orange**](https://github.com/bujji-boss/ARROW/releases/download/v1.2-orange/ARROW-1.2-Orange-GitHub-Android10.apk) · [Release notes](https://github.com/bujji-boss/ARROW/releases/tag/v1.2-orange)
 
 Android 10 (API 29) and newer · ARM64 · experimental test build · 17 MB.
 
