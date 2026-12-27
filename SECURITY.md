@@ -1,33 +1,32 @@
 # Security Policy
 
-SpaceJump can see your screen and act on your phone, so security matters.
+ARROW can see your screen and act on your phone, so security matters.
 
 ## Reporting a vulnerability
 
 **Don't open a public issue for security problems.**
 
 Report it privately through GitHub instead:
-**[Report a vulnerability](https://github.com/ManiraM-1/spacejump/security/advisories/new)**
+**[Report a vulnerability](https://github.com/bujji-boss/ARROW/security/advisories/new)**
 (the **Security** tab → **Report a vulnerability**).
 
 Please include what the problem is, the steps to reproduce it, and which build you tested.
-You'll get a reply within 7 days. Please give a fix time to ship before you talk about the
+Please give the maintainer time to assess the report and ship a fix before you talk about the
 problem publicly.
 
 ## Supported versions
 
-Only the [latest build](https://github.com/ManiraM-1/spacejump/releases/latest) gets fixes.
-Please update before reporting.
+The [current test build](https://github.com/bujji-boss/ARROW/releases/tag/v1.2-orange) is the current publicly available APK. Please update before reporting.
 
-## What SpaceJump sends, and where
+## What ARROW sends, and where
 
 - **Microphone.** With the on-device speech download, English and Telugu speech is turned into
-  text on the phone. Without it, and in Hindi, Tamil and Kannada, SpaceJump uses the phone's own
+  text on the phone. Without it, and in Hindi, Tamil and Kannada, ARROW uses the phone's own
   speech recognizer, which may work online. With both the download and a Google key saved, the
   recording of each spoken command is also sent to Google, on the free and the paid setup. No
-  recording is sent to OpenRouter or DeepSeek, and SpaceJump doesn't save recordings to disk. On
+  recording is sent to OpenRouter or DeepSeek, and ARROW doesn't save recordings to disk. On
   compatible Android 13+ devices, Android filters speaker echo on the phone first.
-- **AI requests.** During a session, SpaceJump can send transcripts, alternate guesses, on-screen
+- **AI requests.** During a session, ARROW can send transcripts, alternate guesses, on-screen
   items, the names of your apps, the remembered lines a request needs and screenshots to the AI you
   chose. On the free setup that is Google. On the paid setup it is OpenRouter, which passes them to
   the company that runs the model, or DeepSeek. If the main AI doesn't answer, they can go to your
@@ -52,22 +51,22 @@ Please update before reporting.
   20 seconds: that may be a correction, so Google's hearing and the AI check it.
 - **Your profile** is encrypted with its own Android Keystore key and left out of backups. Its
   details are swapped for labels in AI requests, the words sent with your voice to Google, and
-  the session log, and painted over in screenshots where SpaceJump finds them. It can miss a
+  the session log, and painted over in screenshots where ARROW finds them. It can miss a
   detail shown in part, in another form or inside a picture.
 - **Your AI keys** (Google, OpenRouter or DeepSeek) are encrypted with the Android Keystore on your
   phone. Each key is only sent to the service it belongs to.
-- SpaceJump has **no servers, accounts, analytics or tracking** of its own.
+- ARROW has **no servers, accounts, analytics or tracking** of its own.
 
 ## Safety features
 
-- SpaceJump checks sensitive actions locally and offers **Cancel** during the countdown
+- ARROW checks sensitive actions locally and offers **Cancel** during the countdown
   before sending, posting or deleting. Echo cancellation can miss playback. It cannot
   verify who spoke. Stop the session before leaving the phone unattended.
 - The agent cannot change its own Accessibility settings through screen actions.
-  SpaceJump uses Android's dedicated switch-off API when it detects an excluded app
+  ARROW uses Android's dedicated switch-off API when it detects an excluded app
   or you turn off access before paying. Only you can turn access back on.
 - Detection can be late or incomplete. Handle payments yourself and never dictate PINs.
-- When SpaceJump switches its own access off for a payment app, listening for its name ends
+- When ARROW switches its own access off for a payment app, listening for its name ends
   too. The name can never turn access back on.
 - A detail from your profile goes into an app only after your yes on a card.
 - A session ends after 5 idle minutes. A task has a limit of 30 moves and 20 rounds.
@@ -76,7 +75,9 @@ Please update before reporting.
 
 ## Things that are out of scope
 
-- Apps that deliberately block screen reading, such as many banking apps. SpaceJump can't see
+- Apps that deliberately block screen reading, such as many banking apps. ARROW can't see
   or act inside them.
 - Mistakes the AI model makes in deciding what to tap. Please report those as normal bugs, with
   a redacted excerpt from the session log.
+
+Historical upstream security documentation is retained [here](docs/UPSTREAM-SECURITY.md). ARROW is experimental; physical Redmi verification is pending.
