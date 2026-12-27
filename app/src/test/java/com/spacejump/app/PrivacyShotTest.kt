@@ -118,12 +118,17 @@ class PrivacyShotTest {
     @Test fun nothingTheOldParagraphSaidIsLost() {
         val text = all(PrivacyBox.box(kit) {}).filterIsInstance<TextView>().filter { it !is Button }.joinToString("\n") { it.text }
         for (fact in listOf(
-            "the text on the screen", "a screenshot", "To the AI you chose", "checks which app is open",
-            "When an excluded app opens, SpaceJump turns off its own Accessibility", "recognizes are excluded automatically",
+            "the text on the screen", "a screenshot", "checks which app is open",
+            "When an excluded app opens, ARROW turns off its own Accessibility", "recognizes are excluded automatically",
             "Only you turn it back on", "late or miss one", "Before you pay or open your bank",
             "Only the lines a request needs", "The AI gets labels", "may read a detail that shows on a screen",
-            "sends nothing before it hears it", "The sound of your commands goes to Google", "people may read it",
+            "sends nothing before it hears it",
         )) assertTrue(fact, fact in text)
+        val personal = PrivacyBox.partsFor(false).flatMap { it.points }.joinToString("\n") { "${it.first} ${it.second}" }
+        for (fact in listOf("To the AI you chose", "The sound of your commands goes to Google", "people may read it", "ARROW has no servers")) assertTrue(fact, fact in personal)
+        val public = PrivacyBox.partsFor(true).flatMap { it.points }.joinToString("\n") { "${it.first} ${it.second}" }
+        for (fact in listOf("Cloudflare Workers AI", "Firebase", "hashed account", "No paid fallback", "Delete account", "When an excluded app opens, ARROW turns off its own Accessibility", "Avoid private or sensitive screens")) assertTrue(fact, fact in public)
+        assertTrue("Public edition must not claim no server or no account", "ARROW has no servers" !in public && "No account, no tracking" !in public)
     }
 
     /** The box names the button on the home screen by the words that are on it. */
