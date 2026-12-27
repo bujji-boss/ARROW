@@ -2,23 +2,32 @@
 
 **Adaptive Reasoning & Real-Time Operations Workspace**
 
-An independently branded, orange-themed Android voice assistant, adapted from the open-source SpaceJump project for Android 10 (API 29). ARROW can interpret speech and use user-authorized Android Accessibility for supported actions. It requires the relevant Android permissions; protected screens and confirmation controls remain in place. Cloud AI requires the user’s own supported provider key. Capabilities depend on the phone, apps, and provider.
+A voice-driven Android assistant with a clean orange interface, designed for supported hands-free phone actions.
 
-## Current test version
+## Download ARROW
 
-- ARROW 1.2 Orange · Android 10+ · ARM64
-- Package: `com.arrow.personal.orange`, version code 243
-- In-app **Settings → Open-source credits** links to this repository.
-- This is an experimental release. APK signature, package and resource checks are separate from real-device verification; Redmi 8 runtime is not yet verified.
+[**Download APK · ARROW 1.2 Orange**](https://github.com/bujji-boss/ARROW/releases/tag/v1.2-orange)
 
-## Build from source
+Android 10 (API 29) and newer · ARM64 · experimental test build · 17 MB.
 
-Install JDK 17, Android SDK platform 35 and build-tools 35.0.0. In the project directory, run `./gradlew :app:assembleRelease`. The source is configured to produce an unsigned release unless you supply your own signing configuration. Never share provider keys or signing credentials. The personal signed test APK is not a Google Play release.
+Install the signed APK, then grant microphone and Accessibility permissions yourself if you want to use voice and supported phone actions. Existing ARROW 1.1 Orange installations can update in place using the same signing identity.
 
-The 1.1 and 1.2 personal test APKs were produced by rebuilding the previously compiled ARROW package with a resource/code patch. A fresh Gradle build was blocked by unavailable dependency network access; no Gradle test pass is claimed for 1.2. Source, original license and notices are supplied here to allow independent builds. Historical upstream CI scripts are preserved in `docs/upstream-ci` as documentation, not enabled workflows.
+## Features
 
-## Open-source credits and license
+- Voice commands and supported app actions
+- Orange visual theme and ARROW branding
+- User-controlled microphone, Accessibility and Stop controls
+- Cloud AI using your own supported provider key
+- Payment and security protections
 
-ARROW is an independent modification of [SpaceJump](https://github.com/ManiraM-1/spacejump) by ManiraM-1, upstream build 139 (commit `f7e933eb9c7a7de8945d551be370243a1bc91a53`). The upstream author is credited; ARROW is not the official SpaceJump app. The original reserved SpaceJump brand artwork is not included in this fork; ARROW uses distinct artwork.
+Actual feature availability depends on Android, the phone and individual apps. Physical Redmi 8 runtime has not been independently verified.
 
-Code and modifications are distributed under the [GNU Affero General Public License v3](LICENSE). See [Third-party notices](THIRD_PARTY.md) and [upstream name and artwork terms](NAME_AND_ART.md).
+## Developer information
+
+Package: `com.arrow.personal.orange` · version code 243. Build using JDK 17, Android SDK platform 35 and build-tools 35.0.0: `./gradlew :app:assembleRelease`. An unsigned release is produced unless a signing configuration is provided. Never share your provider keys or signing credentials.
+
+The signed 1.2 test APK was assembled from a verified earlier ARROW package. Full Gradle and real-device verification are pending. See [release changes](docs/ARROW-1.2-CHANGES.md) and [open-source credits](CREDITS.md).
+
+## License
+
+[GNU AGPL v3](LICENSE) · [Open-source credits](CREDITS.md) · [Third-party notices](THIRD_PARTY.md).
