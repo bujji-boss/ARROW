@@ -1,6 +1,7 @@
 package com.spacejump.app.ui
 
 import android.view.View
+import com.spacejump.app.BuildConfig
 
 /**
  * Everything about privacy in one box, behind the Privacy row in Settings. Each line says what the
@@ -11,21 +12,27 @@ object PrivacyBox {
 
     const val SUB = "What ARROW sends, what it keeps on this phone, and how it treats payments."
 
-    val parts = listOf(
+    val parts: List<Part> get() = partsFor(BuildConfig.PUBLIC_EDITION)
+
+    internal fun partsFor(public: Boolean) = listOf(
         Part(
             Mark.Kind.OUT, Kit.Tone.OUT, "What can be sent",
             listOf(
-                "To the AI you chose" to
-                    "While a session runs: your command, the text on the screen, the names of your apps, and sometimes a screenshot. " +
-                    "That includes private things on the screen, like an open chat.",
-                "To Google, with a Google key" to
+                (if (public) "To ARROW's cloud AI" else "To the AI you chose") to
+                    ("While a session runs: your command, the text on the screen, the names of your apps, and sometimes a screenshot. " +
+                    "That includes private things on the screen, like an open chat. " +
+                    if (public) "Avoid private or sensitive screens." else ""),
+                if (public) "Your email account" to
+                    "Firebase Authentication handles email, passwords and verification. ARROW keeps an encrypted session on this phone; do not share your password." else
+                    "To Google, with a Google key" to
                     "The sound of your commands goes to Google too. On its free plan, Google may use what's sent to improve its products, and people may read it.",
                 "To your phone's speech service" to
                     "Without the on-device speech download, and in Hindi, Tamil and Kannada, your phone's own recognizer listens. It may do that online.",
                 "Other voices too" to
                     "In a session, ARROW can take a video or someone nearby for a command. Mute or stop it when you don't need it.",
                 "Who gets it" to
-                    "Google, OpenRouter or DeepSeek, whichever key you use. OpenRouter passes it to the company that runs the model. Their own privacy rules apply.",
+                    (if (public) "The ARROW server and Cloudflare Workers AI process task data for cloud inference. Firebase handles account requests. Their privacy rules apply. No AI provider key is needed." else
+                    "Google, OpenRouter or DeepSeek, whichever key you use. OpenRouter passes it to the company that runs the model. Their own privacy rules apply."),
             ),
         ),
         Part(
@@ -35,8 +42,9 @@ object PrivacyBox {
                     "Encrypted. The AI gets labels, like \u201Cphone number\u201D, though it may read a detail that shows on a screen. A detail goes into an app only after your yes.",
                 "What I remember" to
                     "Encrypted. Only the lines a request needs, and up to three of your habits, are sent with it.",
-                "Your AI keys" to
-                    "Encrypted. Each key goes only to the service it belongs to.",
+                if (public) "Your session tokens" to
+                    "Encrypted on this phone with Android Keystore. Sign out to remove this session." else
+                    "Your AI keys" to "Encrypted. Each key goes only to the service it belongs to.",
                 "Wake by name" to
                     "The phone listens for the name itself and sends nothing before it hears it. It keeps the sound pattern of the name, not the recording. It checks the words before anything goes to the AI, but can still wake by mistake.",
                 "The session log" to
@@ -69,10 +77,12 @@ object PrivacyBox {
         Part(
             Mark.Kind.TICK, Kit.Tone.PLAIN, "What you control",
             listOf(
-                "No account, no tracking" to
-                    "ARROW has no servers, ads or analytics of its own.",
+                if (public) "Free email account, no ads or app analytics" to
+                    "The ARROW server stores hashed account and connection identifiers, consent and request counters to enforce the free limit. No paid fallback." else
+                    "No account, no tracking" to "ARROW has no servers, ads or analytics of its own.",
                 "Delete what's saved" to
-                    "Clear What I remember and Your profile in Settings. Uninstalling ARROW removes the rest. What was already sent stays with the service that got it.",
+                    ("Clear What I remember and Your profile in Settings. Uninstalling ARROW removes the rest on this device. " +
+                    if (public) "Use Delete account in ARROW Public account to remove your online login and consent. Previously sent data is subject to the receiving service's policies." else "What was already sent stays with the service that got it."),
             ),
         ),
     )

@@ -56,6 +56,7 @@ class MainActivity : AppCompatActivity() {
     private var offReason: com.spacejump.app.service.OffReason.Explanation? = null
     /** A typed command that waits for the notification permission answer. */
     private var pendingTyped: String? = null
+    private var accountOffered = false
 
     private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -86,6 +87,13 @@ class MainActivity : AppCompatActivity() {
         modelsLine = findViewById(R.id.models_line)
 
         findViewById<ImageButton>(R.id.settings).setOnClickListener { openSettings() }
+        findViewById<TextView>(R.id.plans_test).apply {
+            visibility = if (com.spacejump.app.BuildConfig.BILLING_TEST) View.VISIBLE else View.GONE
+            setOnClickListener {
+                SpaceJumpService.instance?.stopSession()
+                com.spacejump.app.billing.BillingTestUi.show(this@MainActivity)
+            }
+        }
         setupCard.setOnClickListener {
             val reason = offReason
             if (reason != null) KeepOnDialog.showOff(this, reason) else openSettings()
@@ -136,11 +144,19 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
+        if (!com.spacejump.app.BuildConfig.BILLING_TEST && com.spacejump.app.publicaccount.PublicAccount.enabled && !accountOffered && !com.spacejump.app.publicaccount.PublicAccount(this).signedIn()) {
+            accountOffered = true
+            com.spacejump.app.publicaccount.PublicAccountUi.show(this, ::refresh)
+        }
     }
 
     private fun openSettings() = startActivity(Intent(this, SettingsActivity::class.java))
 
     private fun onTalk() {
+        if (com.spacejump.app.publicaccount.PublicAccount.enabled && !com.spacejump.app.publicaccount.PublicAccount(this).signedIn()) {
+            com.spacejump.app.publicaccount.PublicAccountUi.show(this, ::refresh)
+            return
+        }
         if (SessionBus.running.value) {
             SpaceJumpService.instance?.stopSession()
             return
@@ -190,6 +206,10 @@ class MainActivity : AppCompatActivity() {
 
     /** A typed command does the same as saying it. It starts a session when none is running. */
     private fun onType() {
+        if (com.spacejump.app.publicaccount.PublicAccount.enabled && !com.spacejump.app.publicaccount.PublicAccount(this).signedIn()) {
+            com.spacejump.app.publicaccount.PublicAccountUi.show(this, ::refresh)
+            return
+        }
         val text = typeField.text.toString().trim()
         if (text.isEmpty()) return
         val missing = Setup.missing(this, secrets)
@@ -264,7 +284,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val backup = settings.fallbackModel
-        modelsLine.text = Names.model(settings.primaryModel) +
+        modelsLine.text = if (com.spacejump.app.publicaccount.PublicAccount.enabled) "ARROW Free · Email account" else Names.model(settings.primaryModel) +
             if (backup.isNotBlank() && backup != settings.primaryModel) "  ·  backup ${Names.model(backup)}" else ""
     }
 

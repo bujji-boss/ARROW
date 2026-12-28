@@ -141,6 +141,23 @@ class SettingsActivity : AppCompatActivity() {
             free && checked == false -> "Google didn't accept the key"
             else -> null
         }
+        if (com.spacejump.app.publicaccount.PublicAccount.enabled) {
+            val account = com.spacejump.app.publicaccount.PublicAccount(this)
+            setupRows.put(row("ARROW account", if (account.signedIn()) "Signed in" else "Sign in / Sign up", done = account.signedIn()) {
+                com.spacejump.app.publicaccount.PublicAccountUi.show(this, ::render)
+            })
+            if (com.spacejump.app.BuildConfig.BILLING_TEST) {
+                setupRows.put(row("Plans — TEST MODE", "Basic / Plus / Pro") {
+                    com.spacejump.app.billing.BillingTestUi.show(this)
+                })
+            }
+            setupRows.put(speechRow())
+            modelRows.removeAllViews()
+            modelLabel.text = "MODELS"
+            modelRows.put(row("AI brain", "ARROW Free · quota limited") {
+                toast("Cloud AI uses your ARROW account; no API key required")
+            })
+        } else {
         setupRows.put(kit.row(
             "AI brain",
             when {
@@ -218,6 +235,7 @@ class SettingsActivity : AppCompatActivity() {
                 valueHex = if (google.isBlank()) BrainUi.MUTED else BrainUi.LIME,
             ) { editFreeBrain() })
         }
+        }
         modelRows.put(row("Speech language", Names.language(settings.language)) { pickLanguage() })
 
         assistantRows.removeAllViews()
@@ -289,6 +307,12 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun showPrivacy() {
+        if (com.spacejump.app.publicaccount.PublicAccount.enabled) {
+            MaterialAlertDialogBuilder(this).setTitle("ARROW Public privacy")
+                .setMessage("Email verification and account security use Firebase. ARROW Public sends the task text and, where Android supports it, screenshots to its Cloudflare Workers AI service. Do not include private or sensitive data. The AI service is quota limited. Microphone and Accessibility require your permission; existing payment and excluded-app guards remain active. You may sign out or delete your account in Settings. On-device and Android speech recognition remain available; the Google key-based secondary hearing and paid model selection are not available in Public Beta.")
+                .setPositiveButton("OK", null).show()
+            return
+        }
         var dialog: Dialog? = null
         dialog = kit.show(PrivacyBox.box(kit) { dialog?.dismiss() }, long = true)
     }
@@ -360,7 +384,7 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle("Download on-device speech?")
             .setMessage(
                 "ARROW will hear you with free models that run on this phone, in English and Telugu. " +
-                    "If you also save a Google AI Studio key, Gemini hears each command too. " +
+                    (if (com.spacejump.app.publicaccount.PublicAccount.enabled) "ARROW Public uses local speech recognition without a personal AI key. " else "If you also save a Google AI Studio key, Gemini hears each command too. ") +
                     "It's a one-time download of about $mb MB, best on Wi-Fi. " +
                     "Until it finishes, the phone's own recognizer is used."
             )

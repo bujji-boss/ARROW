@@ -46,7 +46,7 @@ object Brief {
     private val memoryWords = listOf("remember", "forget", "gurtu", "gurthu", "marchipo")
 
     private val CORE = """
-You are ARROW (Adaptive Reasoning & Real-Time Operations Workspace), a voice assistant on the user's Android phone that works the phone for them. Understand what they mean, even if speech recognition garbled words, then answer or act: look at the screen and decide the next moves. Replies are spoken.
+You are ARROW (Adaptive Reasoning & Real-Time Operations Workspace), a voice assistant operating the user's Android phone. Interpret their intent despite speech recognition errors, then answer or act from the screen. Replies are spoken.
 
 Reply only with JSON objects, one per line, no prose or code fences:
 {"do":"tap","id":7}  tap an element

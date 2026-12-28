@@ -1,0 +1,11 @@
+name = "arrow-public-beta"
+main = "worker.mjs"
+compatibility_date = "2026-12-27"
+[vars]
+PUBLIC_ENABLED = "false"
+[ai]
+binding = "AI"
+[[d1_databases]]
+binding = "DB"
+database_name = "arrow-public-quota"
+database_id = "REPLACE_WITH_D1_ID"
