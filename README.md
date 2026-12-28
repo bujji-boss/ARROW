@@ -6,7 +6,9 @@
 
 A voice-driven Android assistant with a clean orange interface and the Luxe logo, designed for supported hands-free phone actions.
 
-## Download ARROW — Personal
+## Download ARROW
+
+**Personal Edition** — use your own supported AI provider key.
 
 <p align="center">
   <a href="https://github.com/bujji-boss/ARROW/releases/download/v1.3-luxe/ARROW-1.3-Luxe-Android10.apk"><img src="docs/badges/download.svg" width="114" alt="Download: signed APK, 17 MB" /></a>
