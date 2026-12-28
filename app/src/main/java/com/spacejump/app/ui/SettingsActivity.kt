@@ -146,6 +146,11 @@ class SettingsActivity : AppCompatActivity() {
             setupRows.put(row("ARROW account", if (account.signedIn()) "Signed in" else "Sign in / Sign up", done = account.signedIn()) {
                 com.spacejump.app.publicaccount.PublicAccountUi.show(this, ::render)
             })
+            if (com.spacejump.app.BuildConfig.BILLING_TEST) {
+                setupRows.put(row("Plans — TEST MODE", "Basic / Plus / Pro") {
+                    com.spacejump.app.billing.BillingTestUi.show(this)
+                })
+            }
             setupRows.put(speechRow())
             modelRows.removeAllViews()
             modelLabel.text = "MODELS"

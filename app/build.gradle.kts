@@ -13,6 +13,8 @@ val testBuild: Pair<String, String>? = listOf(
 ).firstOrNull { project.findProperty(it.first) == "true" }?.second
 
 val publicEdition = project.findProperty("publicEdition") == "true"
+val billingTest = project.findProperty("billingTest") == "true"
+require(!billingTest || publicEdition) { "Billing test requires public edition" }
 val publicUrl = (project.findProperty("arrowPublicUrl") as? String ?: "").trimEnd('/')
 if (publicEdition) {
     require(testBuild == null) { "Public beta and test flavors cannot be combined" }
@@ -32,11 +34,12 @@ android {
         versionName = "1.3-arrow-android10-luxe-test"
         manifestPlaceholders["appLabel"] = "@string/app_name"
         buildConfigField("boolean", "PUBLIC_EDITION", publicEdition.toString())
+        buildConfigField("boolean", "BILLING_TEST", billingTest.toString())
         buildConfigField("String", "ARROW_PUBLIC_URL", "\"${if (publicEdition) publicUrl else ""}\"")
         if (publicEdition) {
-            applicationIdSuffix = ".public"
-            versionNameSuffix = "-public-beta"
-            manifestPlaceholders["appLabel"] = "ARROW Public"
+            applicationIdSuffix = if (billingTest) ".public.billingtest" else ".public"
+            versionNameSuffix = if (billingTest) "-public-billing-test" else "-public-beta"
+            manifestPlaceholders["appLabel"] = if (billingTest) "ARROW Plans Test" else "ARROW Public"
         }
 
         // Tools for testing (screen dump, speech test) show only in test and debug builds.

@@ -137,7 +137,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         refresh()
-        if (com.spacejump.app.publicaccount.PublicAccount.enabled && !accountOffered && !com.spacejump.app.publicaccount.PublicAccount(this).signedIn()) {
+        if (!com.spacejump.app.BuildConfig.BILLING_TEST && com.spacejump.app.publicaccount.PublicAccount.enabled && !accountOffered && !com.spacejump.app.publicaccount.PublicAccount(this).signedIn()) {
             accountOffered = true
             com.spacejump.app.publicaccount.PublicAccountUi.show(this, ::refresh)
         }
