@@ -6,7 +6,7 @@
 
 A voice-driven Android assistant with a clean orange interface and the Luxe logo, designed for supported hands-free phone actions.
 
-## Download ARROW
+## Download ARROW — Personal
 
 <p align="center">
   <a href="https://github.com/bujji-boss/ARROW/releases/download/v1.3-luxe/ARROW-1.3-Luxe-Android10.apk"><img src="docs/badges/download.svg" width="114" alt="Download: signed APK, 17 MB" /></a>
@@ -23,6 +23,18 @@ A voice-driven Android assistant with a clean orange interface and the Luxe logo
 Android 10 (API 29) and newer · ARM64 · experimental test build · 17 MB.
 
 Install the signed APK, then grant microphone and Accessibility permissions yourself if you want to use voice and supported phone actions. Existing ARROW 1.2 Orange installations can update in place using the same signing identity.
+
+## Public Beta — no personal API key
+
+**Separate app for new users** · Version 1.3 Public Beta · Android 10+ (API 29), ARM64.
+
+<p align="center">
+  <a href="https://github.com/bujji-boss/ARROW/releases/download/v1.3-public-beta/ARROW-Public-Beta-Android10.apk"><img src="docs/badges/download-button.svg" width="304" alt="Download ARROW Public Beta" /></a>
+</p>
+
+[Download Public Beta APK](https://github.com/bujji-boss/ARROW/releases/download/v1.3-public-beta/ARROW-Public-Beta-Android10.apk) · [Release notes and verified source](https://github.com/bujji-boss/ARROW/releases/tag/v1.3-public-beta)
+
+Sign up with email, verify the message (check Spam), accept the privacy notice and sign in. No personal API key is needed. Cloud AI requires internet and has shared free quotas; once exhausted, it stops without paid fallback. The beta installs separately; the Personal APK above is unchanged. Physical Redmi 8 runtime and full in-app control are not yet verified.
 
 ## Features
 
