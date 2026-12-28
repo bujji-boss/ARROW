@@ -30,7 +30,7 @@ android {
         applicationId = "com.arrow.personal.orange"
         minSdk = 29
         targetSdk = 35
-        versionCode = 244
+        versionCode = if (billingTest) 245 else 244
         versionName = "1.3-arrow-android10-luxe-test"
         manifestPlaceholders["appLabel"] = "@string/app_name"
         buildConfigField("boolean", "PUBLIC_EDITION", publicEdition.toString())
@@ -38,7 +38,7 @@ android {
         buildConfigField("String", "ARROW_PUBLIC_URL", "\"${if (publicEdition) publicUrl else ""}\"")
         if (publicEdition) {
             applicationIdSuffix = if (billingTest) ".public.billingtest" else ".public"
-            versionNameSuffix = if (billingTest) "-public-billing-test" else "-public-beta"
+            versionNameSuffix = if (billingTest) "-public-billing-test-home" else "-public-beta"
             manifestPlaceholders["appLabel"] = if (billingTest) "ARROW Plans Test" else "ARROW Public"
         }
 

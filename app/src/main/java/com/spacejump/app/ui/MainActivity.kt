@@ -87,6 +87,13 @@ class MainActivity : AppCompatActivity() {
         modelsLine = findViewById(R.id.models_line)
 
         findViewById<ImageButton>(R.id.settings).setOnClickListener { openSettings() }
+        findViewById<TextView>(R.id.plans_test).apply {
+            visibility = if (com.spacejump.app.BuildConfig.BILLING_TEST) View.VISIBLE else View.GONE
+            setOnClickListener {
+                SpaceJumpService.instance?.stopSession()
+                com.spacejump.app.billing.BillingTestUi.show(this@MainActivity)
+            }
+        }
         setupCard.setOnClickListener {
             val reason = offReason
             if (reason != null) KeepOnDialog.showOff(this, reason) else openSettings()
